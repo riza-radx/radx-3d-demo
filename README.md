@@ -23,6 +23,29 @@ Për ta ndalur: `Ctrl+C` në dritaren e zezë.
 
 ---
 
+## Versioni për shitësit e karikuesve
+
+Kliko dy herë **`nis-shites.cmd`**, ose hap `http://127.0.0.1:5180/?per=shites`
+(live: `https://radx-3d-demo.vercel.app/?per=shites`).
+
+I njëjti skedar, **15 kapituj** në vend të 23, për një klient që *shet* karikues, jo që i operon.
+Ai pyet tri gjëra: a punon me karikuesit e mi, çfarë u jap blerësve të mi, sa fitoj unë.
+
+| # | Kapitulli | Përgjigjet |
+|---|---|---|
+| 1–7 | shoferi, kablloja, kartela, karikimi, fatura, tre karikues, dashboard-i | pse ka vlerë karikuesi që shet |
+| 8 | Karikuesit e tu, gati për RadX | a punon me karikuesit e mi |
+| 9–10 | Marka e klientit · Ti je kompania, klientët e tu janë partnerët | çfarë u jap blerësve |
+| 11–13 | Çmimi · Paratë · Njoftimet | çfarë bën sistemi për ta |
+| 14 | Si fiton ti, edhe pas instalimit | sa fitoj unë |
+| 15 | Hapi i parë: karikuesi yt, live | çfarë bëjmë tani (pilot) |
+
+Tastet: `1`…`\` për kapitujt 1–15. Tekstet redaktohen veçmas nga versioni kryesor.
+
+Lënë jashtë me qëllim, sepse nuk i gjetëm në Radx-API: ndarja automatike e fuqisë
+dhe zinxhiri i partnerëve pa fund (modeli është kompani → partner, një nivel).
+Faqja 14 tregon vetëm mënyrat që sistemi llogarit sot, pa shifra: marrëveshja flitet në takim.
+
 ## Kontrollet
 
 | Tast | Çfarë bën |

@@ -1,5 +1,6 @@
 /* Server statik minimal per demon 3D. Pa varësi, pa internet.
-   Nis me:  node server.js     (ose kliko dy here nis.cmd)          */
+   Nis me:  node server.js     (ose kliko dy here nis.cmd)
+            node server.js shites   → hap versionin per shitesit e karikuesve (nis-shites.cmd) */
 const http = require('http');
 const fs   = require('fs');
 const path = require('path');
@@ -63,13 +64,16 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}/`;
+  const shites = url + '?per=shites';
+  const hap = process.argv.includes('shites') ? shites : url;
   console.log('');
   console.log('  RadX — Prezantim 3D');
   console.log('  ' + url);
   console.log('');
   console.log('  Kontrollet:  ← →  hapat  ·  1…= kapitujt  ·  F  ekran i plotë  ·  R  nga fillimi  ·  T  shtresa teknike');
+  console.log('  Per shitesit e karikuesve (15 kapituj):  ' + shites);
   console.log('  Demoja e para (7 kapituj):  ' + url + 'radx-demo.html');
   console.log('  Per ta ndalur: Ctrl+C');
   console.log('');
-  exec(`start "" "${url}"`);   // hap browser-in vetë (Windows)
+  exec(`start "" "${hap}"`);   // hap browser-in vetë (Windows)
 });

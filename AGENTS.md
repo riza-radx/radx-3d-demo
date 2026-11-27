@@ -18,6 +18,10 @@ Publiku ndahet në dy pjesë, dhe kjo ndarje përcakton gjithçka:
 | 1–13 | `Shoferi` / `Karikimi` / `Operimi` | "Si karikohet një makinë?" | Skena 3D + **telefoni** me pamjet reale të app-it |
 | 14–23 | `RadX` | "Çfarë marr unë si kompani?" | Telefoni largohet, **paneli 3D** bëhet kryesori dhe ndryshon faqe |
 
+**Versioni `?per=shites`** (për shitësit e karikuesve) jeton te i njëjti skedar: blloku
+`VARIANTI: SHITES KARIKUESISH` rirendit kapitujt sipas `id` dhe u jep tekst tjetër me çelës
+redaktimi `shites:<id>`. Mos e kthe në skedar të dytë. Shih README.
+
 Kapitujt **15–18** janë blloku i white label-it: çfarë është, si e ofrojmë, grupet e përdoruesve
 dhe zinxhiri i partnerëve. Ky është argumenti kryesor tregtar — mos e hollo dhe mos e ndaj.
 
@@ -55,6 +59,7 @@ radx-3d-demo/
 ├─ radx-demo.html        ← versioni i parë, 7 kapituj, pa telefon. I NGRIRË — mos e prek
 ├─ server.js             ← server statik pa varësi, port 5180. Vetëm lokal
 ├─ nis.cmd               ← dopio-klik → node server.js → hap browser-in
+├─ nis-shites.cmd        ← njësoj, por hap versionin ?per=shites
 ├─ build-single.js       ← prodhon dist/ me Three.js dhe pamjet futur brenda
 ├─ vercel.json           ← rewrite: "/" → "/radx-prezantim.html"
 ├─ .vercelignore         ← KRITIK, shih §7

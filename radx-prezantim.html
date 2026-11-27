@@ -922,6 +922,120 @@ const CHAPTERS = [
     tech:'Multi-company mbi një instancë; izolim i tenant-it default-deny sipas rolit.',
     cam:[0.70, 5.70, 7.43], look:[0.4, 3.10, -1.6] },
 ];
+
+/* ===================== VARIANTI: SHITES KARIKUESISH =====================
+   Hapet me ?per=shites. Publiku eshte dikush qe SHET karikues, jo qe i operon:
+   ai pyet "a punon me karikuesit e mi", "cfare u jap bleresve te mi" dhe
+   "sa fitoj une". Prandaj rrefimi i shoferit shkurtohet ne 7 hapa dhe
+   seksioni RadX rirenditet rreth ketyre tri pyetjeve.
+
+   Mbetet nje skedar (AGENTS §2): varianti eshte vetem nje liste me id dhe,
+   kur duhet, tekst tjeter. Rendi ka rendesi per dy krahasime ne frame()
+   (chapter >= CH.shared, chapter >= CH.panel), prandaj 'shared' dhe 'panel'
+   mbeten, dhe mbeten para seksionit RadX.
+
+   Ku nje kapitull ka tekst te vet, ai merr celes redaktimi 'shites:<id>':
+   keshtu redaktimi i versionit kryesor nuk ia mbishkruan tekstin ketij, dhe anasjelltas.
+
+   Cdo pretendim ketu u kontrollua kunder Radx-API (nentor 2026). Dy gjera nga
+   versioni kryesor u lane jashte me qellim: ndarja automatike e fuqise (ka vetem
+   rrugen setChargingProfile, jo logjike ne dashboard) dhe zinxhiri i partnereve
+   pa fund (modeli eshte company → partner, nje nivel). */
+const VARIANT = new URLSearchParams(location.search).get('per') === 'shites' ? 'shites' : '';
+
+const SHITES_KAPITUJT = [
+  { id:'person',
+    title:'Karikuesi që shet ti, parë nga shoferi',
+    body:'Ti shet karikuesin, por vlerën e tij e sheh shoferi. Hap aplikacionin, e gjen pikën në hartë '+
+         'dhe e di para se të lëvizë: sa larg është, sa kushton dhe nëse ka vend të lirë. '+
+         'Një karikues që nuk duket në asnjë aplikacion është vetëm një kuti në mur.',
+    tech:'Charger-at publikë me geo-filter; app Android + iOS, i njëjti kod për çdo markë (white label).' },
+  { id:'connect' },
+  { id:'card' },
+  { id:'charging',
+    title:'Karikuesi flet, sistemi dëgjon',
+    body:'Çdo disa sekonda karikuesi tregon sa fuqi po jep dhe sa energji ka kaluar. RadX i lexon '+
+         'këta numra dhe i tregon njëkohësisht te shoferi dhe te pronari i pikës. '+
+         'Pronari nuk ka pse të shkojë te karikuesi për të ditur çfarë po ndodh.',
+    tech:'MeterValues (OCPP 1.6J): power, energy, SOC → sesioni dhe kostoja përditësohen live.' },
+  { id:'invoice',
+    title:'Fatura del vetë — sipas rregullave shqiptare',
+    body:'Kur karikimi mbaron, fatura zyrtare fiskalizohet dhe dërgohet vetë. Portofoli rimbushet '+
+         'me kartë ose me POK, dhe në pikë mund të dalë edhe faturë letre. Një sistem i huaj '+
+         'këto nuk t\'i jep gati — e klienti yt do t\'i bënte me dorë.',
+    tech:'Fiskalizim përmes BC (IIC/NIVF) me riprovim; rimbushje POK; printer Zebra ZQ511 në pikë.' },
+  { id:'shared',
+    title:'Tre karikues, tre makina, një pamje',
+    body:'Kur pika ka disa karikues — edhe nga prodhues të ndryshëm — secili raporton veçmas '+
+         'dhe të gjithë shihen bashkë: kush karikon, sa energji ka dhënë, sa ka paguar. '+
+         'Pronari nuk ka nevojë për një aplikacion për çdo markë karikuesi.',
+    tech:'Çdo charge point me ChargeBox ID-në e vet; sesionet ndahen për connector.' },
+  { id:'panel',
+    title:'Më pak thirrje servisi',
+    body:'Pronari i pikës sheh nga dashboard-i cilët karikues punojnë dhe cilët jo. Shumë probleme '+
+         'zgjidhen nga distanca: karikuesi riniset, ndalet, vihet jashtë shërbimit — pa dërguar teknik. '+
+         'Për ty si shitës, kjo do të thotë më pak udhëtime servisi dhe klientë më të qetë.' },
+
+  { id:'rx-chargers', panel:'compat',
+    title:'Karikuesit e tu, gati për RadX',
+    body:'RadX flet gjuhën standarde të karikuesve të certifikuar, cilido qoftë prodhuesi. '+
+         'Për ta lidhur një karikues nuk ndërrohet asgjë tek ai: i jepet adresa e sistemit, '+
+         'dhe ai shfaqet në dashboard dhe në aplikacion. Nuk humbet asnjë shitje sepse '+
+         '"programi nuk e njeh".',
+    tech:'OCPP 1.6J: Boot, Authorize, Start/Stop, MeterValues, Reset, ChangeAvailability, '+
+         'SendLocalList, ReserveNow, GetDiagnostics. OCPP 2.0.1: verifikohet me modelin konkret.' },
+  { id:'rx-brand',
+    title:'Klienti yt del me markën e vet',
+    body:'Hoteli, pika e karburantit, kompania me flotë — kush blen karikues nga ti mund të ketë '+
+         'aplikacionin dhe dashboard-in me logon dhe ngjyrat e veta. Nuk ndërton asgjë: '+
+         'sipërfaqja është marka e tij, motori poshtë është RadX.' },
+  { id:'rx-partners', panel:'resell',
+    title:'Ti je kompania, klientët e tu janë partnerët',
+    body:'Ti hyn në RadX si kompani. Çdo klient që blen karikues nga ti hapet si partner yt: '+
+         'me logon e vet, çmimet e veta dhe raportet e veta. Ti i sheh të gjitha pikat '+
+         'nga një dashboard; ai sheh vetëm të tijat.',
+    tech:'company → partner (partner_logo, partner_member); izolim default-deny: partneri sheh vetëm charger-at e vet.' },
+  { id:'rx-price',
+    title:'Çmimin e vendos pronari',
+    body:'Çdo pronar pike vendos vetë çmimin: ndryshe ditën e natën, ndryshe për flotën e vet. '+
+         'Dhe kush e blen energjinë nga bursa, mund ta lërë sistemin ta ndalë karikuesin '+
+         'në orët kur energjia kushton më shumë se sa shitet.',
+    tech:'rates + rate_per_days + user_group; çmimi ALPEX për orë → ChangeAvailability Inoperative mbi kufi.' },
+  { id:'rx-money' },
+  { id:'rx-alerts',
+    title:'E merr vesh para klientit tënd',
+    body:'Kur një karikues bie ose një sesion nuk jep energji, sistemi njofton menjëherë dhe '+
+         'raportet vijnë vetë me email. Meqë ti i sheh pikat e të gjithë klientëve të tu, '+
+         'problemin shpesh e merr vesh para se të të telefonojnë — dhe shumë herë e zgjidh nga distanca.' },
+
+  { id:'rx-seller', sec:'RadX', panel:'seller',
+    title:'Si fiton ti, edhe pas instalimit',
+    body:'Sot ti shet një kuti. Me RadX shet një pikë karikimi që punon, dhe vazhdon të fitosh '+
+         'pasi teknikët kanë ikur. Për çdo klient zgjedh mënyrën: një pjesë nga çdo karikim, '+
+         'një qira fikse në muaj, ose një tarifë për çdo karikues. Sistemi i llogarit vetë.',
+    tech:'partner.fee_model: SPLIT (ac/dc_split_percentage) ose FIXED_RENT (fixed_rent_amount + '+
+         'turnover_fee_percentage); monthly_platform_fee_per_charge_point_ac/dc; partner_billing.',
+    cam:[0.30, 3.40, 5.45], look:[0.4, 3.60, -1.6] },
+  { id:'rx-pilot', sec:'RadX', panel:'pilot',
+    title:'Hapi i parë: karikuesi yt, live',
+    body:'Nuk ju kërkojmë të na besoni me fjalë. Na jepni një ose dy karikues tuajt: i lidhim në RadX, '+
+         'i shihni në dashboard dhe në aplikacion, dhe bëni një karikim të vërtetë me faturë. '+
+         'Pastaj vendosni.',
+    tech:'Karikuesi drejtohet te Central System i RadX (URL ws/wss + ChargeBox ID); kompani demo e veçantë.',
+    cam:[0.70, 5.70, 7.43], look:[0.4, 3.10, -1.6] },
+];
+
+if (VARIANT === 'shites'){
+  const baza = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+  const rendi = SHITES_KAPITUJT.map(k => {
+    if (!baza[k.id] && !k.cam) throw new Error('Varianti shites: kapitulli "' + k.id + '" nuk ekziston');
+    const c = { ...(baza[k.id] || {}), ...k };
+    if (k.title || k.body || k.tech) c.tk = 'shites:' + k.id;
+    return c;
+  });
+  CHAPTERS.splice(0, CHAPTERS.length, ...rendi);
+  document.title = 'RadX — për shitësit e karikuesve';
+}
 const N = CHAPTERS.length;
 /* id -> indeks. Cdo krahasim ne skene kalon nga ketu, jo nga numra te ngurte,
    qe rendi i kapitujve te mund te ndryshoje pa thyer logjiken. */
@@ -1770,6 +1884,61 @@ const PANEL_PAGES = {
     ],
     note:'Një markë e dytë ngrihet pikërisht kështu, mbi të njëjtin sistem.',
   },
+
+  /* Tri faqet e variantit ?per=shites. Vlerat e kartave mbahen te shkurtra:
+     ne landscape kartat nuk e zvogelojne fontin (vetem portreti ka fitTx). */
+  compat: {
+    pageName:'Karikuesit',
+    headline:'Karikuesi yt lidhet — pa ndryshuar asgjë tek ai.',
+    cards:[['GJUHA','OCPP 1.6J'],['PRODHUESI','ÇDO MARKË'],['NË KARIKUES','VETËM ADRESA'],['NË APLIKACION','MENJËHERË']],
+    rowsTitle:'Çfarë bën sistemi me karikuesin tënd',
+    rows:[
+      ['Nisja dhe ndalja','me kartelë, me aplikacion, nga distanca','PO'],
+      ['Matja e energjisë','nga vetë karikuesi, për faturën','PO'],
+      ['Rinisja nga distanca','nga dashboard-i, pa dërguar teknik','PO'],
+      ['Kartelat e njohura','ruhen te karikuesi, punojnë edhe offline','PO'],
+    ],
+    note:'Provë e thjeshtë: lidhim një karikues tuajin dhe e shohim live.',
+  },
+  resell: {
+    pageName:'Partnerët',
+    headline:'Ti sheh gjithë rrjetin. Secili klient sheh të vetin.',
+    cards:[['TI','KOMPANIA'],['KLIENTI YT','PARTNER'],['MARKA','E SECILIT'],['RAPORTET','TË NDARA']],
+    rowsTitle:'Klientët e tu në RadX',
+    rows:[
+      ['Hotel "Riviera" · Durrës','4 karikues · çmimet e veta','PARTNER'],
+      ['Karburant "Rruga e Re"','2 karikues të shpejtë','PARTNER'],
+      ['Kompani me flotë · 40 makina','karikim vetëm për punonjësit','PARTNER'],
+      ['Ti · shitësi','të gjitha pikat, pjesa jote','KOMPANIA'],
+    ],
+    note:'Partneri sheh vetëm të tijat. Ti i sheh të gjitha.',
+  },
+  seller: {
+    pageName:'Të ardhurat e tua',
+    headline:'Për çdo klient, zgjedh si fiton.',
+    cards:[['NDARJE','% AC / DC'],['QIRA','FIKSE'],['TARIFË','PËR KARIKUES'],['LLOGARITJA','VETË']],
+    rowsTitle:'Mënyrat që sistemi i llogarit sot',
+    rows:[
+      ['Ndarje e të ardhurave','përqindje e ndryshme për AC dhe DC','NDARJE'],
+      ['Qira fikse mujore','plus përqindje kur xhiroja e kalon','QIRA'],
+      ['Tarifë mujore për karikues','e ndryshme për AC dhe DC','TARIFË'],
+      ['Raporti i partnerit','shifrat dhe numri i kontratës','GATI'],
+    ],
+    note:'Marrëveshjen mes nesh e bëjmë bashkë — sipas vëllimit dhe tregut tuaj.',
+  },
+  pilot: {
+    pageName:'Pilot',
+    headline:'Një ose dy karikues tuajt. Një karikim i vërtetë.',
+    cards:[['KARIKUES','1–2'],['NË KARIKUES','VETËM ADRESA'],['KOD I RI','ASNJË'],['NË FUND','FATURË']],
+    rowsTitle:'Si shkon piloti',
+    rows:[
+      ['Karikuesi merr adresën e RadX','konfigurim në karikues','LIDHUR'],
+      ['Shfaqet në dashboard dhe aplikacion','me emrin dhe vendndodhjen','ONLINE'],
+      ['Karikimi i parë','me kartelë ose me aplikacion','KARIKON'],
+      ['Fatura e parë','e fiskalizuar, me email','DËRGUAR'],
+    ],
+    note:'Pastaj vendosni — me numra të vërtetë, jo me premtime.',
+  },
 };
 
 /* Zinxhiri i partnereve: rekursioni nuk hyn dot ne skemen e rreshtave, sepse
@@ -2269,6 +2438,12 @@ document.getElementById('btn-fs').onclick = () => {
 /* 13 kapitujt e rrefimit: 1..0, -, =, [ · 10 kapitujt RadX: ], \, ;, ', , . / ` z x */
 const KEYMAP = ['1','2','3','4','5','6','7','8','9','0','-','=','[',
                 ']','\\',';',"'",',','.','/','`','z','x'];
+/* Varianti ka me pak kapituj: shiriti i tasteve dhe shenja e logos e thone. */
+if (VARIANT === 'shites'){
+  document.querySelector('.keys div').innerHTML =
+    '<kbd>←</kbd> <kbd>→</kbd> hapat · <kbd>1</kbd>…<kbd>' + KEYMAP[N-1] + '</kbd> kapitujt 1–' + N;
+  document.querySelector('.brandmark span').textContent = 'Për shitësit';
+}
 window.addEventListener('keydown', e=>{
   /* Redaktimi ka perparesi: 'E' e ndez/fik, dhe sa jemi brenda tij nuk lejojme
      shkurtoret e prezantimit (perndryshe shkronjat qe shtypim do te ndErronin kapituj). */
@@ -2602,8 +2777,11 @@ const isTypingTarget = e => { const t = e.target;
   return !!t && (t.isContentEditable || t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT'); };
 
 /* Teksti efektiv i nje fushe: override-i (jo bosh) ose origjinali i kapitullit. */
+/* Celesi i redaktimit: 'shites:<id>' per kapitujt me tekst te vet te variantit,
+   perndryshe id-ja. Pa kete, redaktimi i nje versioni do te ndryshonte tjetrin. */
+const tkey = c => c.tk || c.id;
 function txtOf(c, field){
-  const o = OVERRIDES[c.id];
+  const o = OVERRIDES[tkey(c)];
   if (o && typeof o[field] === 'string' && o[field].length) return o[field];
   return c[field];
 }
@@ -2633,7 +2811,7 @@ function fillFields(i){
 /* Nje shkronje ne fushe → perditeso override-in dhe karten menjehere (pa e ruajtur ne disk). */
 function onFieldInput(field){
   const c = CHAPTERS[chapter];
-  const o = OVERRIDES[c.id] || (OVERRIDES[c.id] = {});
+  const o = OVERRIDES[tkey(c)] || (OVERRIDES[tkey(c)] = {});
   o[field] = elp('ep-' + field).value;
   renderUI();
   edStatus('• ndryshime te paruajtura');
@@ -2669,7 +2847,7 @@ async function saveTexts(){
 
 /* Kthe nje kapitull te tekstet origjinale: hiq override-in, ripamje, dhe ruaj. */
 async function resetChapter(){
-  delete OVERRIDES[CHAPTERS[chapter].id];
+  delete OVERRIDES[tkey(CHAPTERS[chapter])];
   fillFields(chapter);
   renderUI();
   await saveTexts();
